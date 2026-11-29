@@ -1,0 +1,55 @@
+---
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Ansible Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # https://github.com/actions/checkout
+      - name: ⤵️ Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # https://github.com/ansible/ansible-lint
+      - name: 🧹 Run ansible-lint
+        uses: ansible/ansible-lint@b5609548ec49df35aabb89b6cb71de8f398cd195 # v26.11.1
+
+  prek:
+    name: Run prek checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # https://github.com/actions/checkout
+      - name: ⤵️ Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # https://github.com/j178/prek-action
+      - name: 🧹 Run prek
+        uses: j178/prek-action@7b101f8338a08d2bd6fdb3625e4e7692428763a3 # v3.1.1
+        with:
+          prek-version: "0.5.12"
+          sha256: 646c2172a9c8e3b4b33ec803fd027d679ee3319db35a20b53dd2a206f8a15763 # pragma: allowlist secret (public prek checksum)
+          cache: true
+        env:
+          PREK_SKIP: ansible-lint

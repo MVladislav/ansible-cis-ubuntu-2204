@@ -1,10 +1,27 @@
 ---
-# This is an example playbook to execute Ansible tests.
-
-- name: Verify
+- name: Verify selected CIS remediations
   hosts: all
   gather_facts: false
   tasks:
-    - name: Example assertion
+    - name: Stat hardened SSH server configuration
+      ansible.builtin.stat:
+        path: /etc/ssh/sshd_config
+      register: cis_ssh_config
+
+    - name: Assert hardened SSH configuration permissions
       ansible.builtin.assert:
-        that: true
+        that:
+          - cis_ssh_config.stat.exists
+          - cis_ssh_config.stat.mode == "0600"
+        fail_msg: The SSH server configuration is missing or has unexpected permissions.
+
+    - name: Read filesystem module hardening configuration
+      ansible.builtin.slurp:
+        src: /etc/modprobe.d/cis.conf
+      register: cis_modprobe_config
+
+    - name: Assert cramfs is disabled
+      ansible.builtin.assert:
+        that:
+          - "'install cramfs /bin/false' in (cis_modprobe_config.content | b64decode)"
+        fail_msg: The CIS role did not disable the cramfs kernel module.

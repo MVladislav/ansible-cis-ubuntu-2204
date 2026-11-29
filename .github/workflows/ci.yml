@@ -3,43 +3,70 @@ name: Ansible Molecule Test
 
 on:
   push:
-    # branches: [main, develop]
-    tags:
-      - "*"
+    branches: [main]
+    tags: ["v*.*"]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   workflow_dispatch:
 
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     name: Molecule Test
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
+    permissions:
+      contents: read
     strategy:
+      fail-fast: false
       max-parallel: 4
       matrix:
-        python-version: [{ version: "3.11", param: "--break-system-packages" }]
+        python-version: ["3.13"]
         molecule-os: ["ubuntu2204"]
-
     steps:
       # https://github.com/actions/checkout
-      - uses: actions/checkout@v7.0.1
-
-      # https://github.com/actions/setup-python
-      - name: Set up Python ${{ matrix.python-version.version }}
-        uses: actions/setup-python@v7.1.0
+      - name: ⤵️ Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: ${{ matrix.python-version.version }}
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: |
-          python3 -m pip install --upgrade pip ${{ matrix.python-version.param }}
-          python3 -m pip install -r requirements.txt ${{ matrix.python-version.param }}
+      # https://github.com/astral-sh/setup-uv
+      - name: 🏗 Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          checksum: bf65ac1a0af10f92c522d91ac096c7c0a39657647b155577e7836c2cbbb4526c # pragma: allowlist secret (public uv checksum)
+          require-checksums: true
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          no-project: true
+          enable-cache: "auto"
+          cache-dependency-glob: requirements.txt
+          cache-python: true
 
-      - name: Test with molecule
+      - name: 🏗 Install Python dependencies
+        run: uv pip install --requirement requirements.txt
+
+      - name: 🏗 Install Galaxy collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: 🧪 Run Molecule tests
         run: molecule test -s ${{ matrix.molecule-os }}
         env:
           PY_COLOR: "1"
           ANSIBLE_FORCE_COLOR: "1"
+
+      # https://github.com/actions/upload-artifact
+      - name: 📦 Upload Molecule logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: molecule-logs-${{ matrix.molecule-os }}
+          path: |
+            **/molecule/**/*.log
+            **/molecule/**/converge.log
+          if-no-files-found: ignore
+          retention-days: 7

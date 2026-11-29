@@ -1,6 +1,9 @@
 ---
 dependency:
   name: galaxy
+  options:
+    role-file: requirements.yml
+    requirements-file: requirements.yml
 
 driver:
   name: docker
@@ -36,7 +39,7 @@ provisioner:
       callback_result_format: yaml
       timeout: 20
       poll_interval: 3
-      callbacks_enabled: profile_tasks,timer
+      callbacks_enabled: ansible.posix.profile_tasks,ansible.posix.timer
       fact_caching: jsonfile
       fact_caching_connection: ./.ansible_cache
       show_per_host_start: true
@@ -49,3 +52,15 @@ provisioner:
 
 verifier:
   name: ansible
+
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    - idempotence
+    - verify
+    - destroy

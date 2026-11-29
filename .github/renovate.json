@@ -1,11 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "dependencyDashboard": false,
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "labels": ["dependencies"],
   "lockFileMaintenance": {
     "enabled": true
   },
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "rebaseWhen": "behind-base-branch",
   "packageRules": [
     {
@@ -25,8 +27,15 @@
     {
       "addLabels": ["ansible"],
       "matchManagers": ["ansible-galaxy"],
-      "rangeStrategy": "widen",
+      "rangeStrategy": "pin",
       "groupName": "Ansible collections",
+      "automerge": false
+    },
+    {
+      "addLabels": ["pip"],
+      "matchManagers": ["pip_requirements"],
+      "rangeStrategy": "pin",
+      "groupName": "Python dependencies",
       "automerge": false
     }
   ],

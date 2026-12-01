@@ -5,4 +5,4 @@ collections:
   - name: ansible.posix
     version: 2.2.2
   - name: community.general
-    version: 14.0.1
+    version: 14.1.0

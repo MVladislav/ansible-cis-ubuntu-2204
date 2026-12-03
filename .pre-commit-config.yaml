@@ -55,7 +55,7 @@ repos:
 
   # Formatting (respects .prettierrc.yml)
   - repo: https://github.com/mirrors-prettier/mirrors-prettier
-    rev: v3.10.1
+    rev: v3.10.2
     hooks:
       - id: prettier
 
@@ -86,4 +86,4 @@ repos:
         pass_filenames: false
         always_run: true
         additional_dependencies:
-          - ansible-core==2.22.0
+          - ansible-core==2.22.1

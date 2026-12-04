@@ -48,7 +48,7 @@ jobs:
       - name: 🧹 Run prek
         uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with:
-          prek-version: "0.5.12"
+          prek-version: "v0.6.0"
           sha256: 646c2172a9c8e3b4b33ec803fd027d679ee3319db35a20b53dd2a206f8a15763 # pragma: allowlist secret (public prek checksum)
           cache: true
         env:
